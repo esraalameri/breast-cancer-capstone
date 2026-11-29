@@ -1,15 +1,46 @@
 ---
 title: "Exploring Gene Expression Differences Across Molecular Subtypes of Breast Cancer"
 author: "Esraa Alameri"
+jupyter: python3
 format:
   html:
     toc: true
     toc-depth: 3
     number-sections: true
     embed-resources: true
+    theme: cosmo
+    code-fold: true
+execute:
+  echo: false
+  warning: false
 ---
 
-# # Introduction
+```{python}
+#| label: setup
+#| include: false
+import pandas as pd
+from scipy.stats import kruskal, mannwhitneyu
+from IPython.display import Markdown, display
+
+df = pd.read_csv("data/processed/breast_cancer_expression.csv")
+subtype = "PAM50Call_RNAseq"
+labels = {"LumA": "Luminal A", "LumB": "Luminal B", "Her2": "HER2-enriched", "Basal": "Basal-like", "Normal": "Normal-like"}
+
+def group(code, gene):
+    return df.loc[df[subtype] == code, gene].dropna()
+
+def median_table(gene):
+    medians = df.groupby(subtype)[gene].median().sort_values(ascending=False)
+    table = medians.rename(index=labels).rename_axis("Molecular subtype").reset_index(name=f"Median {gene} expression")
+    display(Markdown(table.to_markdown(index=False, floatfmt=".2f")))
+
+h, p = kruskal(*(group(code, "ESR1") for code in labels))
+pairs = pd.read_csv("results/esr1_pairwise_tests.csv")
+mask = ((pairs.Subtype_1 == "LumA") & (pairs.Subtype_2 == "LumB")) | ((pairs.Subtype_1 == "LumB") & (pairs.Subtype_2 == "LumA"))
+adj_p = pairs.loc[mask, "Adjusted_P_value"].item()
+```
+
+# Introduction
 
 Breast cancer is a heterogeneous disease characterised by distinct molecular subtypes that differ in their gene expression profiles, biological behaviour, clinical outcomes and responses to treatment (Swarbrick et al., 2024).
 
@@ -43,7 +74,7 @@ Two publicly accessible datasets were used:
 - TCGA-BRCA HiSeqV2 gene expression dataset.
 - TCGA-BRCA clinical phenotype matrix containing PAM50 subtype annotations.
 
-The expression dataset contained approximately 20,530 genes across 1,218 samples. Expression values were provided as log2-transformed normalised counts.
+The original expression dataset used in this study contained approximately 20,530 genes across 1,218 samples. Expression values were provided as log2-transformed normalised counts.
 
 Both datasets were downloaded automatically using a Python script and curl. SHA-256 checksums were used to verify that the downloaded files matched the original datasets used in the analysis.
 
@@ -68,22 +99,22 @@ The gene expression matrix was filtered to retain the eight selected genes. The 
 
 Expression data were merged with clinical subtype annotations using TCGA sample identifiers. Samples without available PAM50 subtype annotations were excluded.
 
-The final processed dataset contained 956 samples.
+The final processed dataset contained `{python} len(df)` samples.
 
-| Molecular subtype | Number of samples |
-|-------------------|-----------------:|
-| Luminal A | 434 |
-| Luminal B | 194 |
-| Basal-like | 142 |
-| Normal-like | 119 |
-| HER2-enriched | 67 |
-| **Total** | **956** |
+```{python}
+#| label: tbl-samples
+#| tbl-cap: "Sample distribution across PAM50 subtypes."
+counts = df[subtype].value_counts().rename(index=labels)
+table = counts.rename_axis("Molecular subtype").reset_index(name="Number of samples")
+table.loc[len(table)] = ["Total", len(df)]
+display(Markdown(table.to_markdown(index=False)))
+```
 
 ## Statistical Analysis
 
 Gene expression distributions were visualised using boxplots, and median expression values were calculated for each molecular subtype.
 
-A Kruskal-Wallis test was used to investigate differences in ESR1 expression across the five molecular subtypes. Pairwise comparisons were subsequently performed using Mann-Whitney U tests with adjustment for multiple comparisons.
+A Kruskal-Wallis test was used to investigate differences in ESR1 expression across the five molecular subtypes. Pairwise comparisons were subsequently performed using two-sided Mann-Whitney U tests with Holm adjustment for multiple comparisons.
 
 Mann-Whitney U tests were also used to compare MKI67 and CCNB1 expression between Luminal A and Luminal B.
 
@@ -101,17 +132,15 @@ Statistical significance was assessed using a threshold of 0.05.
 
 ESR1 expression differed substantially across molecular subtypes. Luminal A and Luminal B exhibited the highest median expression levels, while Basal-like samples exhibited the lowest expression.
 
-| Molecular subtype | Median ESR1 expression |
-|-------------------|-----------------------:|
-| Luminal B | 13.64 |
-| Luminal A | 13.48 |
-| Normal-like | 11.48 |
-| HER2-enriched | 7.99 |
-| Basal-like | 6.45 |
+```{python}
+#| label: tbl-esr1
+#| tbl-cap: "Median ESR1 expression by molecular subtype."
+median_table("ESR1")
+```
 
-The Kruskal-Wallis test identified a statistically significant difference across molecular subtypes (H = 566.73, p = 2.46 × 10^-121^).
+The Kruskal-Wallis test identified a statistically significant difference across molecular subtypes (H = `{python} f"{h:.2f}"`, p = `{python} f"{p:.2e}"`).
 
-However, the pairwise comparison between Luminal A and Luminal B was not statistically significant after multiple-testing adjustment (adjusted p = 0.117).
+However, the pairwise comparison between Luminal A and Luminal B was not statistically significant after multiple-testing adjustment (adjusted p = `{python} f"{adj_p:.3g}"`).
 
 These findings are consistent with the hormone receptor-associated characteristics of luminal breast cancers.
 
@@ -121,13 +150,11 @@ These findings are consistent with the hormone receptor-associated characteristi
 
 MKI67 expression was highest in the Basal-like subtype, followed by HER2-enriched and Luminal B. Normal-like samples exhibited the lowest median expression.
 
-| Molecular subtype | Median MKI67 expression |
-|-------------------|------------------------:|
-| Basal-like | 12.18 |
-| HER2-enriched | 11.57 |
-| Luminal B | 11.46 |
-| Luminal A | 10.20 |
-| Normal-like | 7.91 |
+```{python}
+#| label: tbl-mki67
+#| tbl-cap: "Median MKI67 expression by molecular subtype."
+median_table("MKI67")
+```
 
 The higher expression of MKI67 in Basal-like and Luminal B samples is consistent with their generally more proliferative biological characteristics.
 
@@ -137,13 +164,11 @@ The higher expression of MKI67 in Basal-like and Luminal B samples is consistent
 
 ERBB2 expression was highest in the HER2-enriched subtype.
 
-| Molecular subtype | Median ERBB2 expression |
-|-------------------|------------------------:|
-| HER2-enriched | 16.37 |
-| Luminal A | 12.86 |
-| Luminal B | 12.71 |
-| Normal-like | 12.25 |
-| Basal-like | 11.90 |
+```{python}
+#| label: tbl-erbb2
+#| tbl-cap: "Median ERBB2 expression by molecular subtype."
+median_table("ERBB2")
+```
 
 This expression pattern is consistent with the molecular characteristics of HER2-enriched breast cancer.
 
@@ -155,13 +180,11 @@ However, ERBB2 transcript abundance alone does not establish clinical HER2 posit
 
 PGR expression was highest in Luminal A, followed by Normal-like and Luminal B. Lower expression was observed in HER2-enriched and Basal-like samples.
 
-| Molecular subtype | Median PGR expression |
-|-------------------|----------------------:|
-| Luminal A | 11.50 |
-| Normal-like | 10.34 |
-| Luminal B | 10.00 |
-| HER2-enriched | 5.47 |
-| Basal-like | 4.59 |
+```{python}
+#| label: tbl-pgr
+#| tbl-cap: "Median PGR expression by molecular subtype."
+median_table("PGR")
+```
 
 Together with the ESR1 expression results, these findings illustrate the differences in hormone receptor-associated gene expression across breast cancer molecular subtypes.
 
@@ -173,10 +196,15 @@ Although Luminal A and Luminal B exhibited similar ESR1 expression, differences 
 
 Both MKI67 and CCNB1 exhibited higher median expression in Luminal B compared with Luminal A.
 
-| Gene | Mann-Whitney U | P-value |
-|------|---------------:|---------|
-| MKI67 | 12,936 | 8.23 × 10^-44^ |
-| CCNB1 | 11,033 | 1.77 × 10^-49^ |
+```{python}
+#| label: tbl-luminal-tests
+#| tbl-cap: "Two-sided Mann-Whitney U comparisons (Luminal A versus Luminal B)."
+rows = []
+for gene in ["MKI67", "CCNB1"]:
+    u, pv = mannwhitneyu(group("LumA", gene), group("LumB", gene), alternative="two-sided")
+    rows.append({"Gene": gene, "Mann-Whitney U": f"{u:,.0f}", "P-value": f"{pv:.2e}"})
+display(Markdown(pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True)))
+```
 
 Both comparisons were statistically significant.
 
@@ -267,6 +295,9 @@ The main software packages include:
 - Graphviz
 - curl
 - Quarto
+- Jupyter
+- ipykernel
+- tabulate
 
 ## Data Integrity
 
@@ -280,7 +311,7 @@ Raw and processed datasets are excluded from version control to avoid storing la
 
 Snakemake was used to automate the computational workflow. It was selected over Nextflow due to its simplicity, file-based workflow structure and suitability for the scale of this project.
 
-The workflow connects automated data acquisition, preprocessing, statistical analysis and figure generation through explicitly defined input and output dependencies.
+The workflow connects automated data acquisition, preprocessing, statistical analysis, figure generation and report rendering through explicitly defined input and output dependencies.
 
 ![Directed acyclic graph of the computational analysis workflow.](results/workflow_dag.png){#fig-dag width=100%}
 

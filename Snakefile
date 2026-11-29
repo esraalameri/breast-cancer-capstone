@@ -126,6 +126,7 @@ rule plot_heatmap:
 rule render_report:
     input:
         report="report.qmd",
+        data="data/processed/breast_cancer_expression.csv",
         esr1="results/figures/esr1_boxplot.png",
         mki67="results/figures/mki67_boxplot.png",
         erbb2="results/figures/ERBB2_boxplot.png",
