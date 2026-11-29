@@ -17,3 +17,7 @@ __pycache__/
 
 # VS Code settings
 .vscode/
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+.snakemake/

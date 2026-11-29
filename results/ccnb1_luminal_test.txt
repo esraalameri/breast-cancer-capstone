@@ -1,0 +1,5 @@
+CCNB1: Luminal A vs Luminal B
+Luminal A median: 9.3322
+Luminal B median: 10.4615
+U statistic: 11033.0000
+P-value: 1.7735e-49

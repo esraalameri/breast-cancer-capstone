@@ -1,11 +1,14 @@
 [workspace]
 authors = ["Esraa Alameri <essraota@gmail.com>"]
-channels = ["conda-forge"]
+channels = ["conda-forge", "bioconda"]
 name = "breast-cancer-capstone"
 platforms = ["osx-arm64"]
 version = "0.1.0"
 
 [tasks]
+reproduce = "snakemake --cores 1"
+dry-run = "snakemake -n"
+reproduce-all = "snakemake --cores 1 --forceall"
 
 [dependencies]
 python = "3.11.*"
@@ -15,3 +18,5 @@ scipy = ">=1.17.1,<2"
 matplotlib = ">=3.11.2,<4"
 seaborn = ">=0.13.2,<0.14"
 statsmodels = ">=0.15.0,<0.16"
+snakemake = ">=9.24.0,<10"
+graphviz = ">=14.1.2,<15"

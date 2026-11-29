@@ -1,0 +1,113 @@
+
+rule all:
+    input:
+        "results/figures/esr1_boxplot.png",
+        "results/figures/mki67_boxplot.png",
+        "results/figures/ERBB2_boxplot.png",
+        "results/figures/PGR_boxplot.png",
+        "results/figures/luminal_gene_comparison.png",
+        "results/figures/eight_gene_heatmap.png",
+        "results/esr1_pairwise_tests.csv",
+        "results/mki67_luminal_test.txt",
+        "results/ccnb1_luminal_test.txt"
+
+
+rule prepare_data:
+    input:
+        expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
+        clinical="data/raw/TCGA.BRCA.sampleMap_BRCA_clinicalMatrix",
+        code="scripts/prepare_data.py"
+    output:
+        "data/processed/breast_cancer_expression.csv"
+    shell:
+        "python {input.code}"
+
+
+rule plot_esr1:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_esr1.py"
+    output:
+        "results/figures/esr1_boxplot.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
+
+
+rule plot_mki67:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_mki67.py"
+    output:
+        "results/figures/mki67_boxplot.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
+
+
+rule plot_erbb2:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_erbb2.py"
+    output:
+        "results/figures/ERBB2_boxplot.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
+
+
+rule plot_pgr:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_pgr.py"
+    output:
+        "results/figures/PGR_boxplot.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
+
+
+rule statistical_analysis:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/statistical_analysis.py"
+    output:
+        "results/esr1_pairwise_tests.csv"
+    shell:
+        "python {input.code}"
+
+
+rule compare_luminal_mki67:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/compare_luminal.py"
+    output:
+        "results/mki67_luminal_test.txt"
+    shell:
+        "python {input.code} > {output}"
+
+
+rule compare_luminal_ccnb1:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/compare_luminal_CCNB1.py"
+    output:
+        "results/ccnb1_luminal_test.txt"
+    shell:
+        "python {input.code} > {output}"
+
+
+rule plot_luminal_comparison:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_luminal_comparison.py"
+    output:
+        "results/figures/luminal_gene_comparison.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
+
+
+rule plot_heatmap:
+    input:
+        data="data/processed/breast_cancer_expression.csv",
+        code="scripts/plot_heatmap.py"
+    output:
+        "results/figures/eight_gene_heatmap.png"
+    shell:
+        "MPLBACKEND=Agg python {input.code}"
