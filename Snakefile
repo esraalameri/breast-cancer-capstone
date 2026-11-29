@@ -9,7 +9,9 @@ rule all:
         "results/figures/eight_gene_heatmap.png",
         "results/esr1_pairwise_tests.csv",
         "results/mki67_luminal_test.txt",
-        "results/ccnb1_luminal_test.txt"
+        "results/ccnb1_luminal_test.txt",
+        "report.html"
+        
 
 rule download_data:
     input:
@@ -120,3 +122,21 @@ rule plot_heatmap:
         "results/figures/eight_gene_heatmap.png"
     shell:
         "MPLBACKEND=Agg python {input.code}"
+
+rule render_report:
+    input:
+        report="report.qmd",
+        esr1="results/figures/esr1_boxplot.png",
+        mki67="results/figures/mki67_boxplot.png",
+        erbb2="results/figures/ERBB2_boxplot.png",
+        pgr="results/figures/PGR_boxplot.png",
+        luminal="results/figures/luminal_gene_comparison.png",
+        heatmap="results/figures/eight_gene_heatmap.png",
+        esr1_stats="results/esr1_pairwise_tests.csv",
+        mki67_stats="results/mki67_luminal_test.txt",
+        ccnb1_stats="results/ccnb1_luminal_test.txt",
+        dag="results/workflow_dag.png"
+    output:
+        "report.html"
+    shell:
+        "quarto render {input.report}"

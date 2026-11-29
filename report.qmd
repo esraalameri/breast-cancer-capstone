@@ -1,0 +1,340 @@
+---
+title: "Exploring Gene Expression Differences Across Molecular Subtypes of Breast Cancer"
+author: "Esraa Alameri"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+---
+
+# # Introduction
+
+Breast cancer is a heterogeneous disease characterised by distinct molecular subtypes that differ in their gene expression profiles, biological behaviour, clinical outcomes and responses to treatment (Swarbrick et al., 2024).
+
+The PAM50 gene expression-based classification identifies five intrinsic molecular subtypes: Luminal A, Luminal B, HER2-enriched, Basal-like and Normal-like. This classification is widely used to investigate the molecular heterogeneity of breast cancer (Hamaneh and Yu, 2023).
+
+Molecular subtyping and biomarker profiling provide valuable insights into the biological mechanisms underlying breast cancer progression and can inform prognostic assessment and therapeutic decision-making (Mueller et al., 2024). Investigating genes involved in hormone receptor signalling, cellular proliferation, DNA repair and cell cycle regulation can therefore improve our understanding of the biological differences between molecular subtypes.
+
+This project uses publicly available transcriptomic data from The Cancer Genome Atlas Breast Invasive Carcinoma (TCGA-BRCA) cohort to investigate the expression patterns of eight selected breast cancer-associated genes across five molecular subtypes.
+
+Alongside the biological investigation, this project implements a reproducible computational workflow to ensure that data acquisition, preprocessing, statistical analysis and visualisation can be systematically reproduced.
+
+# Scientific Question
+
+How does the expression of selected breast cancer-associated genes differ across PAM50 molecular subtypes?
+
+The secondary objectives are to:
+
+- Investigate hormone receptor-associated gene expression across molecular subtypes.
+- Compare proliferation-associated gene expression between Luminal A and Luminal B.
+- Explore broader expression patterns across eight selected breast cancer-associated genes.
+- Develop a reproducible computational workflow for transcriptomic data analysis.
+
+# Materials and Methods
+
+## Dataset and Data Acquisition
+
+Gene expression and clinical data were obtained from the TCGA-BRCA cohort through the UCSC Xena platform (Goldman et al., 2020).
+
+Two publicly accessible datasets were used:
+
+- TCGA-BRCA HiSeqV2 gene expression dataset.
+- TCGA-BRCA clinical phenotype matrix containing PAM50 subtype annotations.
+
+The expression dataset contained approximately 20,530 genes across 1,218 samples. Expression values were provided as log2-transformed normalised counts.
+
+Both datasets were downloaded automatically using a Python script and curl. SHA-256 checksums were used to verify that the downloaded files matched the original datasets used in the analysis.
+
+## Gene Selection
+
+Eight genes were selected based on their biological relevance to breast cancer.
+
+| Gene | Biological function |
+|------|---------------------|
+| ESR1 | Oestrogen receptor signalling |
+| PGR | Progesterone receptor signalling |
+| ERBB2 | Growth factor receptor signalling |
+| MKI67 | Cellular proliferation |
+| CCNB1 | Cell cycle progression |
+| BRCA1 | DNA repair and genome stability |
+| BRCA2 | Homologous recombination and DNA repair |
+| TP53 | Tumour suppression and DNA damage response |
+
+## Data Preprocessing
+
+The gene expression matrix was filtered to retain the eight selected genes. The resulting expression data were transposed so that each row represented a sample and each column represented a gene.
+
+Expression data were merged with clinical subtype annotations using TCGA sample identifiers. Samples without available PAM50 subtype annotations were excluded.
+
+The final processed dataset contained 956 samples.
+
+| Molecular subtype | Number of samples |
+|-------------------|-----------------:|
+| Luminal A | 434 |
+| Luminal B | 194 |
+| Basal-like | 142 |
+| Normal-like | 119 |
+| HER2-enriched | 67 |
+| **Total** | **956** |
+
+## Statistical Analysis
+
+Gene expression distributions were visualised using boxplots, and median expression values were calculated for each molecular subtype.
+
+A Kruskal-Wallis test was used to investigate differences in ESR1 expression across the five molecular subtypes. Pairwise comparisons were subsequently performed using Mann-Whitney U tests with adjustment for multiple comparisons.
+
+Mann-Whitney U tests were also used to compare MKI67 and CCNB1 expression between Luminal A and Luminal B.
+
+These non-parametric tests were selected because they do not require normally distributed expression values.
+
+A heatmap was generated using median expression values for the eight selected genes. Gene-wise z-score standardisation was applied across the five subtype medians to facilitate comparison of relative expression patterns.
+
+Statistical significance was assessed using a threshold of 0.05.
+
+# Results
+
+## ESR1 Expression Across Molecular Subtypes
+
+![ESR1 expression across PAM50 molecular subtypes.](results/figures/esr1_boxplot.png){#fig-esr1 width=85%}
+
+ESR1 expression differed substantially across molecular subtypes. Luminal A and Luminal B exhibited the highest median expression levels, while Basal-like samples exhibited the lowest expression.
+
+| Molecular subtype | Median ESR1 expression |
+|-------------------|-----------------------:|
+| Luminal B | 13.64 |
+| Luminal A | 13.48 |
+| Normal-like | 11.48 |
+| HER2-enriched | 7.99 |
+| Basal-like | 6.45 |
+
+The Kruskal-Wallis test identified a statistically significant difference across molecular subtypes (H = 566.73, p = 2.46 × 10^-121^).
+
+However, the pairwise comparison between Luminal A and Luminal B was not statistically significant after multiple-testing adjustment (adjusted p = 0.117).
+
+These findings are consistent with the hormone receptor-associated characteristics of luminal breast cancers.
+
+## MKI67 Expression Across Molecular Subtypes
+
+![MKI67 expression across PAM50 molecular subtypes.](results/figures/mki67_boxplot.png){#fig-mki67 width=85%}
+
+MKI67 expression was highest in the Basal-like subtype, followed by HER2-enriched and Luminal B. Normal-like samples exhibited the lowest median expression.
+
+| Molecular subtype | Median MKI67 expression |
+|-------------------|------------------------:|
+| Basal-like | 12.18 |
+| HER2-enriched | 11.57 |
+| Luminal B | 11.46 |
+| Luminal A | 10.20 |
+| Normal-like | 7.91 |
+
+The higher expression of MKI67 in Basal-like and Luminal B samples is consistent with their generally more proliferative biological characteristics.
+
+## ERBB2 Expression Across Molecular Subtypes
+
+![ERBB2 expression across PAM50 molecular subtypes.](results/figures/ERBB2_boxplot.png){#fig-erbb2 width=85%}
+
+ERBB2 expression was highest in the HER2-enriched subtype.
+
+| Molecular subtype | Median ERBB2 expression |
+|-------------------|------------------------:|
+| HER2-enriched | 16.37 |
+| Luminal A | 12.86 |
+| Luminal B | 12.71 |
+| Normal-like | 12.25 |
+| Basal-like | 11.90 |
+
+This expression pattern is consistent with the molecular characteristics of HER2-enriched breast cancer.
+
+However, ERBB2 transcript abundance alone does not establish clinical HER2 positivity or confirm ERBB2 gene amplification.
+
+## PGR Expression Across Molecular Subtypes
+
+![PGR expression across PAM50 molecular subtypes.](results/figures/PGR_boxplot.png){#fig-pgr width=85%}
+
+PGR expression was highest in Luminal A, followed by Normal-like and Luminal B. Lower expression was observed in HER2-enriched and Basal-like samples.
+
+| Molecular subtype | Median PGR expression |
+|-------------------|----------------------:|
+| Luminal A | 11.50 |
+| Normal-like | 10.34 |
+| Luminal B | 10.00 |
+| HER2-enriched | 5.47 |
+| Basal-like | 4.59 |
+
+Together with the ESR1 expression results, these findings illustrate the differences in hormone receptor-associated gene expression across breast cancer molecular subtypes.
+
+## Comparison of Luminal A and Luminal B
+
+![Comparison of ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B.](results/figures/luminal_gene_comparison.png){#fig-luminal width=100%}
+
+Although Luminal A and Luminal B exhibited similar ESR1 expression, differences were observed in proliferation-associated genes.
+
+Both MKI67 and CCNB1 exhibited higher median expression in Luminal B compared with Luminal A.
+
+| Gene | Mann-Whitney U | P-value |
+|------|---------------:|---------|
+| MKI67 | 12,936 | 8.23 × 10^-44^ |
+| CCNB1 | 11,033 | 1.77 × 10^-49^ |
+
+Both comparisons were statistically significant.
+
+These results suggest that proliferation-associated gene expression provides additional biological information when comparing the two luminal subtypes, beyond hormone receptor-associated expression alone.
+
+## Gene Expression Heatmap
+
+![Heatmap of standardised median gene expression across five breast cancer molecular subtypes.](results/figures/eight_gene_heatmap.png){#fig-heatmap width=90%}
+
+The heatmap illustrates distinct relative gene expression patterns across the five molecular subtypes.
+
+ESR1 and PGR exhibited relatively higher expression in luminal samples, while ERBB2 showed a distinct expression pattern in the HER2-enriched subtype.
+
+Proliferation-associated genes, including MKI67 and CCNB1, exhibited relatively higher expression in Basal-like, HER2-enriched and Luminal B samples compared with Luminal A and Normal-like samples.
+
+Variation was also observed in the expression of BRCA1, BRCA2 and TP53 across molecular subtypes.
+
+The heatmap represents standardised subtype-level median expression rather than absolute expression values or statistical significance.
+
+# Discussion
+
+The results demonstrate distinct gene expression patterns across breast cancer molecular subtypes, consistent with previously established molecular characteristics of breast cancer (The Cancer Genome Atlas Network, 2012).
+
+Higher ESR1 and PGR expression in luminal subtypes reflects the importance of hormone receptor signalling in these cancers. In contrast, relatively low hormone receptor-associated expression was observed in Basal-like samples.
+
+The elevated ERBB2 expression observed in HER2-enriched samples is consistent with the molecular characteristics associated with this subtype.
+
+One of the main findings was the difference between Luminal A and Luminal B. Although ESR1 expression did not differ significantly between these subtypes after multiple-testing adjustment, both MKI67 and CCNB1 exhibited significantly higher expression in Luminal B.
+
+MKI67 is associated with cellular proliferation, while CCNB1 regulates progression through the G2/M phase of the cell cycle. Their higher expression in Luminal B is consistent with the generally more proliferative characteristics of this subtype.
+
+The expression heatmap further demonstrated that breast cancer heterogeneity extends beyond hormone receptor signalling and includes differences in genes associated with proliferation, cell cycle regulation and DNA repair.
+
+Overall, these findings illustrate how publicly available transcriptomic datasets can be used to investigate established molecular characteristics of breast cancer.
+
+# Limitations
+
+Several limitations should be considered when interpreting the findings.
+
+First, the analysis was restricted to eight selected genes and therefore does not capture the full transcriptomic complexity of breast cancer.
+
+Second, sample sizes differed across molecular subtypes, which may influence the statistical power of comparisons.
+
+Third, the analysis used bulk transcriptomic data. Differences in tumour purity and cellular composition may influence measured gene expression, particularly in the Normal-like subtype.
+
+Fourth, gene expression does not necessarily reflect protein abundance, protein activity, mutation status or gene amplification. For example, differences in BRCA1, BRCA2 and TP53 expression cannot be interpreted as evidence of mutations in these genes.
+
+Fifth, several selected genes contribute to or are associated with the expression-based PAM50 classification. Therefore, the observed expression patterns are not an independent validation of the molecular subtypes.
+
+Finally, the analysis did not adjust for potential confounding variables such as age, tumour stage or treatment history. Effect sizes and independent cohort validation were also not included.
+
+Future work could incorporate genome-wide differential expression analysis, pathway enrichment, clinical covariates and validation using independent breast cancer cohorts.
+
+# Conclusion
+
+This study investigated the expression of eight breast cancer-associated genes across five PAM50 molecular subtypes using publicly available TCGA-BRCA transcriptomic data.
+
+The results demonstrated distinct patterns of hormone receptor-associated and proliferation-associated gene expression across molecular subtypes.
+
+In particular, the higher expression of MKI67 and CCNB1 in Luminal B compared with Luminal A highlights differences in proliferation-associated expression despite similar ESR1 expression.
+
+The project also demonstrates the application of reproducible computational research practices through automated data acquisition, dependency management, workflow automation and data integrity verification.
+
+# Computational Reproducibility
+
+## Version Control
+
+Git was used to track changes to the project throughout its development. The source code, workflow configuration, software environment and generated results are maintained in a publicly accessible GitHub repository.
+
+[Project GitHub repository](https://github.com/esraalameri/breast-cancer-capstone)
+
+## Software Environment
+
+Pixi was used to manage the computational environment and software dependencies.
+
+The `pixi.toml` file defines the project dependencies, while `pixi.lock` records the resolved software environment.
+
+The main software packages include:
+
+- Python
+- pandas
+- NumPy
+- SciPy
+- Matplotlib
+- Seaborn
+- statsmodels
+- Snakemake
+- Graphviz
+- curl
+- Quarto
+
+## Data Integrity
+
+SHA-256 checksums were generated for the original expression and clinical datasets.
+
+The expected checksums are stored in `config/checksums.sha256` and are used to verify the integrity of downloaded datasets before downstream analysis.
+
+Raw and processed datasets are excluded from version control to avoid storing large data files directly in the GitHub repository.
+
+## Workflow Automation
+
+Snakemake was used to automate the computational workflow. It was selected over Nextflow due to its simplicity, file-based workflow structure and suitability for the scale of this project.
+
+The workflow connects automated data acquisition, preprocessing, statistical analysis and figure generation through explicitly defined input and output dependencies.
+
+![Directed acyclic graph of the computational analysis workflow.](results/workflow_dag.png){#fig-dag width=100%}
+
+## Reproducing the Analysis
+
+The repository can be cloned using:
+
+```bash
+git clone https://github.com/esraalameri/breast-cancer-capstone.git
+cd breast-cancer-capstone
+```
+
+The computational environment can be installed using:
+
+```bash
+pixi install
+```
+
+The analysis workflow can be executed using:
+
+```bash
+pixi run reproduce
+```
+
+A dry run can be performed without executing the workflow:
+
+```bash
+pixi run dry-run
+```
+
+The report can be rendered using:
+
+```bash
+pixi run quarto render report.qmd
+```
+
+The workflow was successfully executed on macOS with an ARM64 architecture. Reproducibility on other operating systems requires further testing.
+
+# References
+
+1. Swarbrick, A., Fernandez-Martinez, A., and Perou, C. M. (2024). Gene-Expression Profiling to Decipher Breast Cancer Inter- and Intratumor Heterogeneity. *Cold Spring Harbor Perspectives in Medicine*, 14(1), a041320. <https://doi.org/10.1101/cshperspect.a041320>
+
+2. Hamaneh, M., and Yu, Y. K. (2023). A Simple Method for Robust and Accurate Intrinsic Subtyping of Breast Cancer. *Cancer Informatics*, 22. <https://doi.org/10.1177/11769351231159893>
+
+3. Mueller, C., Davis, J. B., and Espina, V. (2024). Protein biomarkers for subtyping breast cancer and implications for future research: a 2024 update. *Expert Review of Proteomics*, 21(9-10), 401–416. <https://doi.org/10.1080/14789450.2024.2423625>
+
+4. The Cancer Genome Atlas Network. (2012). Comprehensive molecular portraits of human breast tumours. *Nature*, 490, 61–70. <https://doi.org/10.1038/nature11412>
+
+5. Goldman, M. J., et al. (2020). Visualizing and interpreting cancer genomics data via the Xena platform. *Nature Biotechnology*, 38, 675–678. <https://doi.org/10.1038/s41587-020-0546-8>
+
+6. UCSC Xena. TCGA Breast Cancer datasets. <https://xenabrowser.net/>
+
+7. Snakemake documentation. <https://snakemake.readthedocs.io/>
+
+8. Pixi documentation. <https://pixi.sh/>
+
+9. Quarto documentation. <https://quarto.org/>
