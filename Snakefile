@@ -11,6 +11,15 @@ rule all:
         "results/mki67_luminal_test.txt",
         "results/ccnb1_luminal_test.txt"
 
+rule download_data:
+    input:
+        code="scripts/download_data.py",
+        checksums="config/checksums.sha256"
+    output:
+        expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
+        clinical="data/raw/TCGA.BRCA.sampleMap_BRCA_clinicalMatrix"
+    shell:
+        "python {input.code}"
 
 rule prepare_data:
     input:

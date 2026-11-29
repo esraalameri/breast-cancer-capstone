@@ -21,3 +21,4 @@ __pycache__/
 .pixi/*
 !.pixi/config.toml
 .snakemake/
+data/download_test/
