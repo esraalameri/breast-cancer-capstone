@@ -122,7 +122,13 @@ rule plot_heatmap:
         "results/figures/eight_gene_heatmap.png"
     shell:
         "MPLBACKEND=Agg python {input.code}"
-
+rule generate_dag:
+    input:
+        "Snakefile"
+    output:
+        "results/workflow_dag.png"
+    shell:
+        "mkdir -p results && snakemake --dag | dot -Tpng -o {output}"
 rule render_report:
     input:
         report="report.qmd",

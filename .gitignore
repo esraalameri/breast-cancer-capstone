@@ -22,3 +22,8 @@ __pycache__/
 !.pixi/config.toml
 .snakemake/
 data/download_test/
+# Generated analysis outputs
+results/
+report.html
+report_files/
+.quarto/

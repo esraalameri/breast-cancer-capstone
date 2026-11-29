@@ -1,5 +1,0 @@
-MKI67: Luminal A vs Luminal B
-Luminal A median: 10.2008
-Luminal B median: 11.4631
-U statistic: 12936.0000
-P-value: 8.2264e-44
