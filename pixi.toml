@@ -9,6 +9,7 @@ version = "0.1.0"
 reproduce = "snakemake --cores 1"
 dry-run = "snakemake -n"
 reproduce-all = "snakemake --cores 1 --forceall"
+dag = "snakemake --dag | dot -Tpng -o results/workflow_dag.png"
 
 [dependencies]
 python = "3.11.*"
