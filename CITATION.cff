@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Exploring Gene Expression Differences Across Molecular Subtypes of Breast Cancer"
+author:
+  - Esraa Alameri
+    affiliation: Msc at MBZUAI
+version: 1.0.0
+repository-code: "https://github.com/esraalameri/breast-cancer-capstone"
+license: MIT
+type: software
+keywords:
+  - breast cancer
+  - gene expression
+  - TCGA
+  - PAM50
+  - transcriptomics
+  - reproducible research
