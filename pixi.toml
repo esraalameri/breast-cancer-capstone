@@ -2,7 +2,7 @@
 authors = ["Esraa Alameri <essraota@gmail.com>"]
 channels = ["conda-forge", "bioconda"]
 name = "breast-cancer-capstone"
-platforms = ["osx-arm64"]
+platforms = ["osx-arm64", "linux-64"]
 version = "0.1.0"
 
 [tasks]
