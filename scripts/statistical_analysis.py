@@ -2,13 +2,18 @@
 import pandas as pd
 from scipy.stats import kruskal
 
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 # Load processed dataset
 df = pd.read_csv(
     "data/processed/breast_cancer_expression.csv"
 )
 
 # Define molecular subtypes
-subtypes = ["LumA", "LumB", "Her2", "Basal", "Normal"]
+subtypes = config["subtypes"]
 
 # Collect ESR1 expression values for each subtype
 groups = [
@@ -24,8 +29,7 @@ print("Kruskal-Wallis Test: ESR1 Expression")
 print(f"H statistic: {statistic:.4f}")
 print(f"P-value: {p_value:.4e}")
 
-if p_value < 0.05:
-    print("Result: Statistically significant difference detected.")
+if p_value < config["statistics"]["alpha"]:    print("Result: Statistically significant difference detected.")
 else:
     print("Result: No statistically significant difference detected.")
 
@@ -51,7 +55,7 @@ for subtype1, subtype2 in combinations(subtypes, 2):
     statistic, p_value = mannwhitneyu(
         group1,
         group2,
-        alternative="two-sided"
+       alternative=config["statistics"]["alternative"]
     )
 
     results.append({
@@ -66,8 +70,7 @@ results_df = pd.DataFrame(results)
 # Correct for multiple comparisons
 results_df["Adjusted_P_value"] = multipletests(
     results_df["P_value"],
-    method="holm"
-)[1]
+method=config["statistics"]["correction"])[1]
 
 # Save the statistical results
 Path("results").mkdir(exist_ok=True)

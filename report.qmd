@@ -22,6 +22,11 @@ import pandas as pd
 from scipy.stats import kruskal, mannwhitneyu
 from IPython.display import Markdown, display
 
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 df = pd.read_csv("data/processed/breast_cancer_expression.csv")
 subtype = "PAM50Call_RNAseq"
 labels = {"LumA": "Luminal A", "LumB": "Luminal B", "Her2": "HER2-enriched", "Basal": "Basal-like", "Normal": "Normal-like"}
@@ -34,7 +39,7 @@ def median_table(gene):
     table = medians.rename(index=labels).rename_axis("Molecular subtype").reset_index(name=f"Median {gene} expression")
     display(Markdown(table.to_markdown(index=False, floatfmt=".2f")))
 
-h, p = kruskal(*(group(code, "ESR1") for code in labels))
+h, p = kruskal(*(group(code, "ESR1") for code in config["subtypes"]))
 pairs = pd.read_csv("results/esr1_pairwise_tests.csv")
 mask = ((pairs.Subtype_1 == "LumA") & (pairs.Subtype_2 == "LumB")) | ((pairs.Subtype_1 == "LumB") & (pairs.Subtype_2 == "LumA"))
 adj_p = pairs.loc[mask, "Adjusted_P_value"].item()
@@ -122,7 +127,7 @@ These non-parametric tests were selected because they do not require normally di
 
 A heatmap was generated using median expression values for the eight selected genes. Gene-wise z-score standardisation was applied across the five subtype medians to facilitate comparison of relative expression patterns.
 
-Statistical significance was assessed using a threshold of 0.05.
+Statistical significance was assessed using a threshold of `{python} config["statistics"]["alpha"]`.
 
 # Results
 
@@ -201,7 +206,7 @@ Both MKI67 and CCNB1 exhibited higher median expression in Luminal B compared wi
 #| tbl-cap: "Two-sided Mann-Whitney U comparisons (Luminal A versus Luminal B)."
 rows = []
 for gene in ["MKI67", "CCNB1"]:
-    u, pv = mannwhitneyu(group("LumA", gene), group("LumB", gene), alternative="two-sided")
+    u, pv = mannwhitneyu(group("LumA", gene), group("LumB", gene), alternative=config["statistics"]["alternative"])
     rows.append({"Gene": gene, "Mann-Whitney U": f"{u:,.0f}", "P-value": f"{pv:.2e}"})
 display(Markdown(pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True)))
 ```

@@ -1,6 +1,11 @@
 
 import pandas as pd
 from scipy.stats import mannwhitneyu
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 
 # Load processed TCGA-BRCA data
 df = pd.read_csv(
@@ -16,11 +21,11 @@ lumB = df.loc[
     df["PAM50Call_RNAseq"] == "LumB", "MKI67"
 ].dropna()
 
-# Perform two-sided Mann-Whitney U test
+# Perform Mann-Whitney U test
 statistic, p_value = mannwhitneyu(
     lumA,
     lumB,
-    alternative="two-sided"
+    alternative=config["statistics"]["alternative"]
 )
 
 print("MKI67: Luminal A vs Luminal B")

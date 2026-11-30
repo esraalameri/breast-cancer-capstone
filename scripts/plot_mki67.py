@@ -4,6 +4,11 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 # Load processed dataset
 df = pd.read_csv(
     "data/processed/breast_cancer_expression.csv"
@@ -13,7 +18,7 @@ df = pd.read_csv(
 Path("results/figures").mkdir(parents=True, exist_ok=True)
 
 # Define subtype order
-order = ["LumA", "LumB", "Her2", "Basal", "Normal"]
+order = config["subtypes"]
 
 # Plot MKI67 expression
 plt.figure(figsize=(9, 6))
