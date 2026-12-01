@@ -1,3 +1,8 @@
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 
 import pandas as pd
 import seaborn as sns
@@ -8,10 +13,9 @@ from pathlib import Path
 df = pd.read_csv("data/processed/breast_cancer_expression.csv")
 
 # Select genes and subtype order
-genes = ["ESR1", "PGR", "ERBB2", "MKI67",
-         "CCNB1", "BRCA1", "BRCA2", "TP53"]
+genes = config["genes"]
 
-subtypes = ["LumA", "LumB", "Her2", "Basal", "Normal"]
+subtypes = config["subtypes"]
 
 # Calculate median expression for each gene in each subtype
 median_expression = (

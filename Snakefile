@@ -16,7 +16,7 @@ rule all:
 rule download_data:
     input:
         code="scripts/download_data.py",
-        checksums="config/checksums.sha256"
+        checksums="metadata/checksums.sha256"
     output:
         expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
         clinical="data/raw/TCGA.BRCA.sampleMap_BRCA_clinicalMatrix"
@@ -25,6 +25,7 @@ rule download_data:
 
 rule prepare_data:
     input:
+        config="config/config.yaml",
         expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
         clinical="data/raw/TCGA.BRCA.sampleMap_BRCA_clinicalMatrix",
         code="scripts/prepare_data.py"
@@ -37,7 +38,8 @@ rule prepare_data:
 rule plot_esr1:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_esr1.py"
+        code="scripts/plot_esr1.py",
+        config="config/config.yaml"
     output:
         "results/figures/esr1_boxplot.png"
     shell:
@@ -47,7 +49,8 @@ rule plot_esr1:
 rule plot_mki67:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_mki67.py"
+        code="scripts/plot_mki67.py",
+        config="config/config.yaml"
     output:
         "results/figures/mki67_boxplot.png"
     shell:
@@ -57,7 +60,8 @@ rule plot_mki67:
 rule plot_erbb2:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_erbb2.py"
+        code="scripts/plot_erbb2.py",
+        config="config/config.yaml"
     output:
         "results/figures/ERBB2_boxplot.png"
     shell:
@@ -67,7 +71,8 @@ rule plot_erbb2:
 rule plot_pgr:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_pgr.py"
+        code="scripts/plot_pgr.py",
+        config="config/config.yaml"
     output:
         "results/figures/PGR_boxplot.png"
     shell:
@@ -77,7 +82,8 @@ rule plot_pgr:
 rule statistical_analysis:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/statistical_analysis.py"
+        code="scripts/statistical_analysis.py",
+        config="config/config.yaml"
     output:
         "results/esr1_pairwise_tests.csv"
     shell:
@@ -87,7 +93,8 @@ rule statistical_analysis:
 rule compare_luminal_mki67:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/compare_luminal.py"
+        code="scripts/compare_luminal.py",
+        config="config/config.yaml"
     output:
         "results/mki67_luminal_test.txt"
     shell:
@@ -97,7 +104,8 @@ rule compare_luminal_mki67:
 rule compare_luminal_ccnb1:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/compare_luminal_CCNB1.py"
+        code="scripts/compare_luminal_CCNB1.py",
+        config="config/config.yaml"
     output:
         "results/ccnb1_luminal_test.txt"
     shell:
@@ -117,15 +125,26 @@ rule plot_luminal_comparison:
 rule plot_heatmap:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_heatmap.py"
+        code="scripts/plot_heatmap.py",
+        config="config/config.yaml"
     output:
         "results/figures/eight_gene_heatmap.png"
     shell:
         "MPLBACKEND=Agg python {input.code}"
-
+rule generate_dag:
+    input:
+        "Snakefile"
+    output:
+        "results/workflow_dag.png"
+    shell:
+        "mkdir -p results && snakemake --dag | dot -Tpng -o {output}"
 rule render_report:
     input:
-        report="report.qmd",
+        report="reports/report.qmd",
+        quarto_config="_quarto.yml",
+        environment="pixi.lock",
+        raw_expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
+        config="config/config.yaml",
         data="data/processed/breast_cancer_expression.csv",
         esr1="results/figures/esr1_boxplot.png",
         mki67="results/figures/mki67_boxplot.png",
@@ -140,4 +159,4 @@ rule render_report:
     output:
         "report.html"
     shell:
-        "quarto render {input.report}"
+        "quarto render {input.report} && mv reports/report.html {output}"

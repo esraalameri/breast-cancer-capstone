@@ -35,37 +35,51 @@ The final analysis includes 956 samples with available PAM50 subtype classificat
 
 Raw data are downloaded automatically and verified using SHA-256 checksums.
 
+
 ## Repository Structure
 
 ```text
 breast-cancer-capstone/
+├── .github/
+│   └── workflows/
+│       └── reproduce.yml
 ├── config/
+│   └── config.yaml
+├── metadata/
 │   └── checksums.sha256
-├── data/
+├── data/                     # Generated locally
 │   ├── raw/
 │   └── processed/
 ├── scripts/
-├── results/
+├── results/                  # Generated locally
 │   ├── figures/
-│   └── workflow_dag.png
+│   ├── workflow_dag.png
+│   └── statistical outputs
 ├── Snakefile
 ├── pixi.toml
 ├── pixi.lock
-├── report.qmd
-├── report.html
+├── reports/
+│   └── report.qmd
+├── _quarto.yml
+├── report.html               # Generated locally
+├── CITATION.cff
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
+
+The data directory, results directory and rendered HTML report
+are generated during reproduction and are not tracked by Git.
 
 ## Reproducing the Analysis
 
 ### Requirements
 
 - Git
-- [Pixi](https://pixi.sh/)
+- [Pixi](https://pixi.sh/) (tested with version 0.83.0)
 - Internet connection for downloading dependencies and datasets
 
-The current environment is configured for Apple Silicon macOS (osx-arm64).
+The locked environment supports Apple Silicon macOS (`osx-arm64`) and Linux x86-64 (`linux-64`). Both platforms have been tested through local execution and GitHub Actions, respectively. Other platforms have not been tested.
 
 ### 1. Clone the repository
 
@@ -92,7 +106,7 @@ pixi run dry-run
 pixi run reproduce
 ```
 
-To force all workflow steps to run again:
+To force all workflow steps to run again, including data acquisition if required (requires additional time, storage and internet access):
 
 ```bash
 pixi run reproduce-all
@@ -104,17 +118,53 @@ pixi run reproduce-all
 pixi run dag
 ```
 
+
+## Expected Outputs
+
+A successful execution of `pixi run reproduce` generates:
+
+| Output | Description |
+|---|---|
+| `data/processed/breast_cancer_expression.csv` | Processed gene expression and subtype data |
+| `results/figures/` | Six gene expression figures |
+| `results/esr1_pairwise_tests.csv` | Pairwise statistical comparisons |
+| `results/mki67_luminal_test.txt` | MKI67 statistical comparison |
+| `results/ccnb1_luminal_test.txt` | CCNB1 statistical comparison |
+| `results/workflow_dag.png` | Workflow dependency graph |
+| `report.html` | Self-contained scientific report |
+
+The workflow should complete without errors. Running it again
+without changing inputs should report that the requested outputs
+are up to date.
+
 ## Computational Workflow
 
 The analysis is automated using Snakemake and consists of:
 
 1. Data acquisition and checksum verification.
-2. Data preprocessing and PAM50 subtype assignment from clinical annotations.
+2. Data preprocessing and integration of existing PAM50 subtype annotations.
 3. Gene expression visualisation.
 4. Statistical comparisons between molecular subtypes.
 5. Automated rendering of the scientific report using Quarto.
 
-![Snakemake workflow DAG](results/workflow_dag.png)
+The workflow DAG is generated automatically during reproduction and saved to `results/workflow_dag.png`.
+
+
+## Analysis Configuration
+
+Shared analysis parameters are stored in `config/config.yaml`.
+
+The configuration includes:
+
+- Selected breast cancer-associated genes.
+- PAM50 molecular subtype order.
+- Statistical significance threshold.
+- Multiple-testing correction method.
+- Statistical test alternative.
+
+Relevant Snakemake rules declare the configuration file as an input, allowing downstream results to be regenerated when parameters change.
+
+Changes to the research design may also require updating the biological interpretations in the report.
 
 ## Statistical Analysis
 
@@ -130,17 +180,17 @@ The analysis is automated using Snakemake and consists of:
 - MKI67 and CCNB1 expression were significantly higher in Luminal B than Luminal A.
 - PGR expression was highest in the Luminal A subtype.
 
-![Luminal subtype comparison](results/figures/luminal_gene_comparison.png)
+The luminal subtype comparison is generated at `results/figures/luminal_gene_comparison.png`.
 
-![Gene expression heatmap](results/figures/eight_gene_heatmap.png)
+The gene expression heatmap is generated at `results/figures/eight_gene_heatmap.png`.
 
 These findings are consistent with established biological differences between breast cancer molecular subtypes. However, they should be interpreted in the context of the expression-based PAM50 classification.
 
 ## Scientific Report
 
-The complete scientific report, including methodology, statistical results, figures, discussion and limitations, is available in [report.html](report.html).
+The complete scientific report, including methodology, statistical results, figures, discussion and limitations, is generated as `report.html` when the workflow is executed. Open this file in a web browser after reproduction.
 
-The report source is provided in [report.qmd](report.qmd) and is rendered automatically as part of the Snakemake workflow.
+The report source is provided in [reports/report.qmd](reports/report.qmd) and is rendered automatically as part of the Snakemake workflow.
 
 ## Reproducibility
 
@@ -154,13 +204,72 @@ This project incorporates the following reproducible research practices:
 - Dynamic scientific reporting using Quarto.
 - Separation of raw data, processed data, analysis scripts and results.
 
-Raw and processed datasets are excluded from version control and can be regenerated through the workflow.
+Raw data, processed data, generated figures, statistical outputs and the rendered HTML report are excluded from version control. They are downloaded or regenerated automatically through the workflow. Raw datasets are retained without modification.
 
-## Data Source
 
-- The Cancer Genome Atlas (TCGA) Breast Cancer cohort.
-- UCSC Xena: https://xenabrowser.net/
+## Continuous Integration
+
+GitHub Actions automatically tests reproducibility in a clean Linux environment using the locked Pixi environment.
+
+The workflow installs dependencies and executes the complete Snakemake analysis, including data acquisition, statistical analysis, figure generation and report rendering.
+
+Workflow status and generated artifacts are available from the repository's Actions page:
+
+https://github.com/esraalameri/breast-cancer-capstone/actions
+
+Generated artifacts are retained for a limited period.
+
+
+## Data Source and Availability
+
+The project uses publicly available TCGA-BRCA datasets obtained through UCSC Xena.
+
+- Expression dataset: TCGA-BRCA HiSeqV2 gene expression.
+- Clinical dataset: TCGA-BRCA clinical phenotype matrix containing PAM50 annotations.
+
+Original download URLs:
+
+- https://tcga.xenahubs.net/download/TCGA.BRCA.sampleMap/HiSeqV2.gz
+- https://tcga.xenahubs.net/download/TCGA.BRCA.sampleMap/BRCA_clinicalMatrix
+
+Data portal: https://xenabrowser.net/
+
+The datasets are downloaded automatically by `scripts/download_data.py`.
+
+Expected SHA-256 checksums are recorded in `metadata/checksums.sha256`. Downloaded files are verified before downstream analysis.
+
+No privately collected patient data are included in this repository.
+
+## Licensing
+
+- Source code: MIT License. See `LICENSE`.
+- Original report text and author-generated figures: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- Original TCGA datasets: subject to the applicable original data access and use terms. This project does not relicense third-party datasets.
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+TCGA information: https://www.cancer.gov/ccg/research/genome-sequencing/tcga
+
+## Citation
+
+Citation metadata is provided in `CITATION.cff`.
+
+Please cite this project and acknowledge the original TCGA and UCSC Xena data sources when reusing the analysis.
 
 ## Author
 
 Esraa Alameri
+
+## Hardware Requirements
+
+- Standard laptop or desktop computer.
+- CPU-based analysis; no GPU required.
+- Supported platforms: osx-arm64 and linux-64.
+- Tested on an Apple M1 MacBook Pro and Linux
+  through GitHub Actions.
+- Sufficient disk space for dependencies, datasets
+  and generated results.
+- Internet access for installation and data acquisition.
+
+Minimum RAM and storage requirements have not
+been formally benchmarked.

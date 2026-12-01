@@ -1,6 +1,11 @@
 import pandas as pd
 from pathlib import Path
 
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 # Define file locations
 raw = Path("data/raw")
 output = Path("data/processed")
@@ -20,10 +25,7 @@ expression = pd.read_csv(
 )
 
 # Select our eight genes of interest
-genes = [
-    "ESR1", "PGR", "ERBB2", "MKI67",
-    "CCNB1", "BRCA1", "BRCA2", "TP53"
-]
+genes = config["genes"]
 
 expression = expression[expression["sample"].isin(genes)]
 
@@ -46,7 +48,7 @@ merged = expression.merge(
 )
 
 # Remove samples without valid PAM50 annotations
-subtypes = ["LumA", "LumB", "Her2", "Basal", "Normal"]
+subtypes = config["subtypes"]
 
 merged = merged[
     merged["PAM50Call_RNAseq"].isin(subtypes)

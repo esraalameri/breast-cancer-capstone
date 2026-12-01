@@ -22,6 +22,21 @@ import pandas as pd
 from scipy.stats import kruskal, mannwhitneyu
 from IPython.display import Markdown, display
 
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
+import gzip
+
+with gzip.open(
+    "data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
+    "rt"
+) as raw_file:
+    raw_header = next(raw_file)
+    raw_sample_count = len(raw_header.rstrip().split("\t")) - 1
+    raw_gene_count = sum(1 for line in raw_file if line.strip())
+
 df = pd.read_csv("data/processed/breast_cancer_expression.csv")
 subtype = "PAM50Call_RNAseq"
 labels = {"LumA": "Luminal A", "LumB": "Luminal B", "Her2": "HER2-enriched", "Basal": "Basal-like", "Normal": "Normal-like"}
@@ -34,7 +49,7 @@ def median_table(gene):
     table = medians.rename(index=labels).rename_axis("Molecular subtype").reset_index(name=f"Median {gene} expression")
     display(Markdown(table.to_markdown(index=False, floatfmt=".2f")))
 
-h, p = kruskal(*(group(code, "ESR1") for code in labels))
+h, p = kruskal(*(group(code, "ESR1") for code in config["subtypes"]))
 pairs = pd.read_csv("results/esr1_pairwise_tests.csv")
 mask = ((pairs.Subtype_1 == "LumA") & (pairs.Subtype_2 == "LumB")) | ((pairs.Subtype_1 == "LumB") & (pairs.Subtype_2 == "LumA"))
 adj_p = pairs.loc[mask, "Adjusted_P_value"].item()
@@ -74,7 +89,7 @@ Two publicly accessible datasets were used:
 - TCGA-BRCA HiSeqV2 gene expression dataset.
 - TCGA-BRCA clinical phenotype matrix containing PAM50 subtype annotations.
 
-The original expression dataset used in this study contained approximately 20,530 genes across 1,218 samples. Expression values were provided as log2-transformed normalised counts.
+The original expression dataset used in this study contained `{python} f"{raw_gene_count:,}"` genes across `{python} f"{raw_sample_count:,}"` samples. Expression values were provided as log2-transformed normalised counts.
 
 Both datasets were downloaded automatically using a Python script and curl. SHA-256 checksums were used to verify that the downloaded files matched the original datasets used in the analysis.
 
@@ -122,13 +137,13 @@ These non-parametric tests were selected because they do not require normally di
 
 A heatmap was generated using median expression values for the eight selected genes. Gene-wise z-score standardisation was applied across the five subtype medians to facilitate comparison of relative expression patterns.
 
-Statistical significance was assessed using a threshold of 0.05.
+Statistical significance was assessed using a threshold of `{python} config["statistics"]["alpha"]`.
 
 # Results
 
 ## ESR1 Expression Across Molecular Subtypes
 
-![ESR1 expression across PAM50 molecular subtypes.](results/figures/esr1_boxplot.png){#fig-esr1 width=85%}
+![ESR1 expression across PAM50 molecular subtypes.](../results/figures/esr1_boxplot.png){#fig-esr1 width=85% fig-alt="Boxplots comparing ESR1 expression distributions across the five PAM50 molecular subtypes."}
 
 ESR1 expression differed substantially across molecular subtypes. Luminal A and Luminal B exhibited the highest median expression levels, while Basal-like samples exhibited the lowest expression.
 
@@ -146,7 +161,7 @@ These findings are consistent with the hormone receptor-associated characteristi
 
 ## MKI67 Expression Across Molecular Subtypes
 
-![MKI67 expression across PAM50 molecular subtypes.](results/figures/mki67_boxplot.png){#fig-mki67 width=85%}
+![MKI67 expression across PAM50 molecular subtypes.](../results/figures/mki67_boxplot.png){#fig-mki67 width=85% fig-alt="Boxplots comparing MKI67 expression distributions across the five PAM50 molecular subtypes."}
 
 MKI67 expression was highest in the Basal-like subtype, followed by HER2-enriched and Luminal B. Normal-like samples exhibited the lowest median expression.
 
@@ -160,7 +175,7 @@ The higher expression of MKI67 in Basal-like and Luminal B samples is consistent
 
 ## ERBB2 Expression Across Molecular Subtypes
 
-![ERBB2 expression across PAM50 molecular subtypes.](results/figures/ERBB2_boxplot.png){#fig-erbb2 width=85%}
+![ERBB2 expression across PAM50 molecular subtypes.](../results/figures/ERBB2_boxplot.png){#fig-erbb2 width=85% fig-alt="Boxplots comparing ERBB2 expression distributions across the five PAM50 molecular subtypes."}
 
 ERBB2 expression was highest in the HER2-enriched subtype.
 
@@ -176,7 +191,7 @@ However, ERBB2 transcript abundance alone does not establish clinical HER2 posit
 
 ## PGR Expression Across Molecular Subtypes
 
-![PGR expression across PAM50 molecular subtypes.](results/figures/PGR_boxplot.png){#fig-pgr width=85%}
+![PGR expression across PAM50 molecular subtypes.](../results/figures/PGR_boxplot.png){#fig-pgr width=85% fig-alt="Boxplots comparing PGR expression distributions across the five PAM50 molecular subtypes."}
 
 PGR expression was highest in Luminal A, followed by Normal-like and Luminal B. Lower expression was observed in HER2-enriched and Basal-like samples.
 
@@ -190,7 +205,7 @@ Together with the ESR1 expression results, these findings illustrate the differe
 
 ## Comparison of Luminal A and Luminal B
 
-![Comparison of ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B.](results/figures/luminal_gene_comparison.png){#fig-luminal width=100%}
+![Comparison of ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B.](../results/figures/luminal_gene_comparison.png){#fig-luminal width=100% fig-alt="Three panels comparing ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B samples."}
 
 Although Luminal A and Luminal B exhibited similar ESR1 expression, differences were observed in proliferation-associated genes.
 
@@ -201,7 +216,7 @@ Both MKI67 and CCNB1 exhibited higher median expression in Luminal B compared wi
 #| tbl-cap: "Two-sided Mann-Whitney U comparisons (Luminal A versus Luminal B)."
 rows = []
 for gene in ["MKI67", "CCNB1"]:
-    u, pv = mannwhitneyu(group("LumA", gene), group("LumB", gene), alternative="two-sided")
+    u, pv = mannwhitneyu(group("LumA", gene), group("LumB", gene), alternative=config["statistics"]["alternative"])
     rows.append({"Gene": gene, "Mann-Whitney U": f"{u:,.0f}", "P-value": f"{pv:.2e}"})
 display(Markdown(pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True)))
 ```
@@ -212,7 +227,7 @@ These results suggest that proliferation-associated gene expression provides add
 
 ## Gene Expression Heatmap
 
-![Heatmap of standardised median gene expression across five breast cancer molecular subtypes.](results/figures/eight_gene_heatmap.png){#fig-heatmap width=90%}
+![Heatmap of standardised median gene expression across five breast cancer molecular subtypes.](../results/figures/eight_gene_heatmap.png){#fig-heatmap width=90% fig-alt="Heatmap showing gene-wise standardised median expression for eight genes across five molecular subtypes."}
 
 The heatmap illustrates distinct relative gene expression patterns across the five molecular subtypes.
 
@@ -272,7 +287,7 @@ The project also demonstrates the application of reproducible computational rese
 
 ## Version Control
 
-Git was used to track changes to the project throughout its development. The source code, workflow configuration, software environment and generated results are maintained in a publicly accessible GitHub repository.
+Git was used to track changes to the project throughout its development. The source code, workflow configuration and locked software environment are maintained in a publicly accessible GitHub repository. Generated results are excluded from version control and recreated automatically by the workflow.
 
 [Project GitHub repository](https://github.com/esraalameri/breast-cancer-capstone)
 
@@ -282,28 +297,55 @@ Pixi was used to manage the computational environment and software dependencies.
 
 The `pixi.toml` file defines the project dependencies, while `pixi.lock` records the resolved software environment.
 
-The main software packages include:
 
-- Python
-- pandas
-- NumPy
-- SciPy
-- Matplotlib
-- Seaborn
-- statsmodels
-- Snakemake
-- Graphviz
-- curl
-- Quarto
-- Jupyter
-- ipykernel
-- tabulate
+The software versions used to render this report are recorded automatically below.
+
+```{python}
+#| label: tbl-software-versions
+#| tbl-cap: "Software versions used in the computational analysis."
+
+import sys
+import subprocess
+from importlib.metadata import version
+
+packages = [
+    "pandas", "numpy", "scipy", "matplotlib",
+    "seaborn", "statsmodels", "snakemake",
+    "jupyter", "ipykernel", "tabulate", "pyyaml"
+]
+
+software = [("Python", sys.version.split()[0])]
+
+for package in packages:
+    software.append((package, version(package)))
+
+for name, command in [
+    ("Quarto", ["quarto", "--version"]),
+    ("Graphviz", ["dot", "-V"]),
+    ("curl", ["curl", "--version"])
+]:
+    result = subprocess.run(
+        command, capture_output=True, text=True, check=True
+    )
+    output = result.stdout.strip() or result.stderr.strip()
+    software.append((name, output.splitlines()[0]))
+
+table = pd.DataFrame(software, columns=["Software", "Version"])
+display(Markdown(table.to_markdown(index=False)))
+```
+
+
+## Analysis Configuration
+
+Shared analysis parameters are stored in `config/config.yaml`, including the selected genes, molecular subtype order, significance threshold, statistical test alternative and multiple-testing correction method.
+
+The configuration file is declared as an input to the relevant Snakemake rules so that changes trigger regeneration of downstream results.
 
 ## Data Integrity
 
 SHA-256 checksums were generated for the original expression and clinical datasets.
 
-The expected checksums are stored in `config/checksums.sha256` and are used to verify the integrity of downloaded datasets before downstream analysis.
+The expected checksums are stored in `metadata/checksums.sha256` and are used to verify the integrity of downloaded datasets before downstream analysis.
 
 Raw and processed datasets are excluded from version control to avoid storing large data files directly in the GitHub repository.
 
@@ -313,7 +355,7 @@ Snakemake was used to automate the computational workflow. It was selected over 
 
 The workflow connects automated data acquisition, preprocessing, statistical analysis, figure generation and report rendering through explicitly defined input and output dependencies.
 
-![Directed acyclic graph of the computational analysis workflow.](results/workflow_dag.png){#fig-dag width=100%}
+![Directed acyclic graph of the computational analysis workflow.](../results/workflow_dag.png){#fig-dag width=100% fig-alt="Directed graph showing dependencies between data acquisition, preprocessing, statistical analysis, figure generation and report rendering."}
 
 ## Reproducing the Analysis
 
@@ -327,7 +369,7 @@ cd breast-cancer-capstone
 The computational environment can be installed using:
 
 ```bash
-pixi install
+pixi install --locked
 ```
 
 The analysis workflow can be executed using:
@@ -345,7 +387,7 @@ pixi run dry-run
 The report can be rendered using:
 
 ```bash
-pixi run quarto render report.qmd
+pixi run quarto render reports/report.qmd
 ```
 
 The workflow was successfully executed on macOS with an ARM64 architecture. Reproducibility on other operating systems requires further testing.

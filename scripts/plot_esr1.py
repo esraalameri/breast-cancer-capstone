@@ -1,3 +1,8 @@
+import yaml
+
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
 
 import pandas as pd
 import seaborn as sns
@@ -13,7 +18,7 @@ df = pd.read_csv(
 Path("results/figures").mkdir(parents=True, exist_ok=True)
 
 # Define the subtype order
-order = ["LumA", "LumB", "Her2", "Basal", "Normal"]
+order = config["subtypes"]
 
 # Create the boxplot
 plt.figure(figsize=(9, 6))

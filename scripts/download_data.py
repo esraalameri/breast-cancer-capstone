@@ -18,7 +18,7 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 # Load expected checksums
 checksums = {}
 
-with open("config/checksums.sha256") as file:
+with open("metadata/checksums.sha256") as file:
     for line in file:
         checksum, filename = line.split()
         checksums[filename] = checksum
