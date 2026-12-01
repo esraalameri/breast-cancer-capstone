@@ -141,6 +141,8 @@ rule generate_dag:
 rule render_report:
     input:
         report="report.qmd",
+        environment="pixi.lock",
+        raw_expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
         config="config/config.yaml",
         data="data/processed/breast_cancer_expression.csv",
         esr1="results/figures/esr1_boxplot.png",
