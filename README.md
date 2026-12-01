@@ -44,7 +44,8 @@ breast-cancer-capstone/
 │   └── workflows/
 │       └── reproduce.yml
 ├── config/
-│   ├── config.yaml
+│   └── config.yaml
+├── metadata/
 │   └── checksums.sha256
 ├── data/                     # Generated locally
 │   ├── raw/
@@ -57,7 +58,9 @@ breast-cancer-capstone/
 ├── Snakefile
 ├── pixi.toml
 ├── pixi.lock
-├── report.qmd
+├── reports/
+│   └── report.qmd
+├── _quarto.yml
 ├── report.html               # Generated locally
 ├── CITATION.cff
 ├── LICENSE
@@ -187,7 +190,7 @@ These findings are consistent with established biological differences between br
 
 The complete scientific report, including methodology, statistical results, figures, discussion and limitations, is generated as `report.html` when the workflow is executed. Open this file in a web browser after reproduction.
 
-The report source is provided in [report.qmd](report.qmd) and is rendered automatically as part of the Snakemake workflow.
+The report source is provided in [reports/report.qmd](reports/report.qmd) and is rendered automatically as part of the Snakemake workflow.
 
 ## Reproducibility
 
@@ -233,7 +236,7 @@ Data portal: https://xenabrowser.net/
 
 The datasets are downloaded automatically by `scripts/download_data.py`.
 
-Expected SHA-256 checksums are recorded in `config/checksums.sha256`. Downloaded files are verified before downstream analysis.
+Expected SHA-256 checksums are recorded in `metadata/checksums.sha256`. Downloaded files are verified before downstream analysis.
 
 No privately collected patient data are included in this repository.
 
@@ -256,3 +259,17 @@ Please cite this project and acknowledge the original TCGA and UCSC Xena data so
 ## Author
 
 Esraa Alameri
+
+## Hardware Requirements
+
+- Standard laptop or desktop computer.
+- CPU-based analysis; no GPU required.
+- Supported platforms: osx-arm64 and linux-64.
+- Tested on an Apple M1 MacBook Pro and Linux
+  through GitHub Actions.
+- Sufficient disk space for dependencies, datasets
+  and generated results.
+- Internet access for installation and data acquisition.
+
+Minimum RAM and storage requirements have not
+been formally benchmarked.

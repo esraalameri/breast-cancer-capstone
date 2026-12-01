@@ -16,7 +16,7 @@ rule all:
 rule download_data:
     input:
         code="scripts/download_data.py",
-        checksums="config/checksums.sha256"
+        checksums="metadata/checksums.sha256"
     output:
         expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
         clinical="data/raw/TCGA.BRCA.sampleMap_BRCA_clinicalMatrix"
@@ -140,7 +140,8 @@ rule generate_dag:
         "mkdir -p results && snakemake --dag | dot -Tpng -o {output}"
 rule render_report:
     input:
-        report="report.qmd",
+        report="reports/report.qmd",
+        quarto_config="_quarto.yml",
         environment="pixi.lock",
         raw_expression="data/raw/TCGA.BRCA.sampleMap_HiSeqV2.gz",
         config="config/config.yaml",
@@ -158,4 +159,4 @@ rule render_report:
     output:
         "report.html"
     shell:
-        "quarto render {input.report}"
+        "quarto render {input.report} && mv reports/report.html {output}"

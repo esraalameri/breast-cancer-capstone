@@ -143,7 +143,7 @@ Statistical significance was assessed using a threshold of `{python} config["sta
 
 ## ESR1 Expression Across Molecular Subtypes
 
-![ESR1 expression across PAM50 molecular subtypes.](results/figures/esr1_boxplot.png){#fig-esr1 width=85% fig-alt="Boxplots comparing ESR1 expression distributions across the five PAM50 molecular subtypes."}
+![ESR1 expression across PAM50 molecular subtypes.](../results/figures/esr1_boxplot.png){#fig-esr1 width=85% fig-alt="Boxplots comparing ESR1 expression distributions across the five PAM50 molecular subtypes."}
 
 ESR1 expression differed substantially across molecular subtypes. Luminal A and Luminal B exhibited the highest median expression levels, while Basal-like samples exhibited the lowest expression.
 
@@ -161,7 +161,7 @@ These findings are consistent with the hormone receptor-associated characteristi
 
 ## MKI67 Expression Across Molecular Subtypes
 
-![MKI67 expression across PAM50 molecular subtypes.](results/figures/mki67_boxplot.png){#fig-mki67 width=85% fig-alt="Boxplots comparing MKI67 expression distributions across the five PAM50 molecular subtypes."}
+![MKI67 expression across PAM50 molecular subtypes.](../results/figures/mki67_boxplot.png){#fig-mki67 width=85% fig-alt="Boxplots comparing MKI67 expression distributions across the five PAM50 molecular subtypes."}
 
 MKI67 expression was highest in the Basal-like subtype, followed by HER2-enriched and Luminal B. Normal-like samples exhibited the lowest median expression.
 
@@ -175,7 +175,7 @@ The higher expression of MKI67 in Basal-like and Luminal B samples is consistent
 
 ## ERBB2 Expression Across Molecular Subtypes
 
-![ERBB2 expression across PAM50 molecular subtypes.](results/figures/ERBB2_boxplot.png){#fig-erbb2 width=85% fig-alt="Boxplots comparing ERBB2 expression distributions across the five PAM50 molecular subtypes."}
+![ERBB2 expression across PAM50 molecular subtypes.](../results/figures/ERBB2_boxplot.png){#fig-erbb2 width=85% fig-alt="Boxplots comparing ERBB2 expression distributions across the five PAM50 molecular subtypes."}
 
 ERBB2 expression was highest in the HER2-enriched subtype.
 
@@ -191,7 +191,7 @@ However, ERBB2 transcript abundance alone does not establish clinical HER2 posit
 
 ## PGR Expression Across Molecular Subtypes
 
-![PGR expression across PAM50 molecular subtypes.](results/figures/PGR_boxplot.png){#fig-pgr width=85% fig-alt="Boxplots comparing PGR expression distributions across the five PAM50 molecular subtypes."}
+![PGR expression across PAM50 molecular subtypes.](../results/figures/PGR_boxplot.png){#fig-pgr width=85% fig-alt="Boxplots comparing PGR expression distributions across the five PAM50 molecular subtypes."}
 
 PGR expression was highest in Luminal A, followed by Normal-like and Luminal B. Lower expression was observed in HER2-enriched and Basal-like samples.
 
@@ -205,7 +205,7 @@ Together with the ESR1 expression results, these findings illustrate the differe
 
 ## Comparison of Luminal A and Luminal B
 
-![Comparison of ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B.](results/figures/luminal_gene_comparison.png){#fig-luminal width=100% fig-alt="Three panels comparing ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B samples."}
+![Comparison of ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B.](../results/figures/luminal_gene_comparison.png){#fig-luminal width=100% fig-alt="Three panels comparing ESR1, MKI67 and CCNB1 expression between Luminal A and Luminal B samples."}
 
 Although Luminal A and Luminal B exhibited similar ESR1 expression, differences were observed in proliferation-associated genes.
 
@@ -227,7 +227,7 @@ These results suggest that proliferation-associated gene expression provides add
 
 ## Gene Expression Heatmap
 
-![Heatmap of standardised median gene expression across five breast cancer molecular subtypes.](results/figures/eight_gene_heatmap.png){#fig-heatmap width=90% fig-alt="Heatmap showing gene-wise standardised median expression for eight genes across five molecular subtypes."}
+![Heatmap of standardised median gene expression across five breast cancer molecular subtypes.](../results/figures/eight_gene_heatmap.png){#fig-heatmap width=90% fig-alt="Heatmap showing gene-wise standardised median expression for eight genes across five molecular subtypes."}
 
 The heatmap illustrates distinct relative gene expression patterns across the five molecular subtypes.
 
@@ -345,7 +345,7 @@ The configuration file is declared as an input to the relevant Snakemake rules s
 
 SHA-256 checksums were generated for the original expression and clinical datasets.
 
-The expected checksums are stored in `config/checksums.sha256` and are used to verify the integrity of downloaded datasets before downstream analysis.
+The expected checksums are stored in `metadata/checksums.sha256` and are used to verify the integrity of downloaded datasets before downstream analysis.
 
 Raw and processed datasets are excluded from version control to avoid storing large data files directly in the GitHub repository.
 
@@ -355,7 +355,7 @@ Snakemake was used to automate the computational workflow. It was selected over 
 
 The workflow connects automated data acquisition, preprocessing, statistical analysis, figure generation and report rendering through explicitly defined input and output dependencies.
 
-![Directed acyclic graph of the computational analysis workflow.](results/workflow_dag.png){#fig-dag width=100% fig-alt="Directed graph showing dependencies between data acquisition, preprocessing, statistical analysis, figure generation and report rendering."}
+![Directed acyclic graph of the computational analysis workflow.](../results/workflow_dag.png){#fig-dag width=100% fig-alt="Directed graph showing dependencies between data acquisition, preprocessing, statistical analysis, figure generation and report rendering."}
 
 ## Reproducing the Analysis
 
@@ -387,7 +387,7 @@ pixi run dry-run
 The report can be rendered using:
 
 ```bash
-pixi run quarto render report.qmd
+pixi run quarto render reports/report.qmd
 ```
 
 The workflow was successfully executed on macOS with an ARM64 architecture. Reproducibility on other operating systems requires further testing.
