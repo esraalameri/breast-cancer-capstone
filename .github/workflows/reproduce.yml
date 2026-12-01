@@ -29,7 +29,9 @@ jobs:
         run: pixi run reproduce
 
       - name: Committed files must not change when the analysis runs
-        run: git status --porcelain && git diff --exit-code
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)" 
 
       - name: Keep the results for 7 days
         if: always()
@@ -38,6 +40,6 @@ jobs:
           name: results
           path: |
             results/
-            reports.html
+            report.html
           if-no-files-found: ignore
           retention-days: 7

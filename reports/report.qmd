@@ -257,6 +257,17 @@ Overall, these findings illustrate how publicly available transcriptomic dataset
 
 # Limitations
 
+The cohort includes multiple biological sample types,
+including primary tumours, normal tissue and metastatic
+tumours. Differences in sample type may influence gene
+expression comparisons across PAM50 classifications,
+especially within the Normal-like subtype. Some patients
+also contribute multiple samples, potentially affecting
+the independence assumption of the statistical tests.
+Future analyses could restrict the cohort to primary
+tumour samples. The present project prioritises
+demonstrating a reproducible computational workflow.
+
 Several limitations should be considered when interpreting the findings.
 
 First, the analysis was restricted to eight selected genes and therefore does not capture the full transcriptomic complexity of breast cancer.
