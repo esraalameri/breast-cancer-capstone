@@ -137,7 +137,7 @@ rule generate_dag:
     output:
         "results/workflow_dag.png"
     shell:
-        "mkdir -p results && snakemake --dag | dot -Tpng -o {output}"
+        "mkdir -p results && dot -c && snakemake --dag | dot -Tpng -o {output}"
 rule render_report:
     input:
         report="reports/report.qmd",
