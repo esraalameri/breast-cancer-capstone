@@ -1,0 +1,40 @@
+name: Docker Reproduce
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docker-reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Fresh clone
+        uses: actions/checkout@v7
+
+      - name: Build Docker image from locked environment
+        run: |
+          docker build --platform linux/amd64 \
+            -t breast-cancer-capstone:ci .
+
+      - name: Reproduce analysis inside Docker
+        run: |
+          docker run --platform linux/amd64 \
+            --name capstone-test \
+            breast-cancer-capstone:ci
+
+      - name: Extract generated outputs
+        run: |
+          docker cp capstone-test:/app/report.html report.html
+          docker cp capstone-test:/app/results results
+
+      - name: Upload reproduced results
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-results
+          path: |
+            results/
+            report.html
+          retention-days: 7
