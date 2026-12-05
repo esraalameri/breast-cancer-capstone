@@ -1,0 +1,16 @@
+.git
+.pixi
+.conda
+.snakemake
+.quarto
+data/raw/
+data/processed/
+data/download_test/
+results/
+report.html
+report_files/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+.vscode/

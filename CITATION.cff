@@ -5,7 +5,7 @@ authors:
   - family-names: "Alameri"
     given-names: "Esraa"
     affiliation: "Mohamed bin Zayed University of Artificial Intelligence"
-version: "1.0.0"
+version: "1.0.1"
 repository-code: "https://github.com/esraalameri/breast-cancer-capstone"
 license: MIT
 type: software

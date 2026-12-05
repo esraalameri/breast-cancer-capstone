@@ -401,7 +401,7 @@ The report can be rendered using:
 pixi run quarto render reports/report.qmd
 ```
 
-The workflow was successfully executed on macOS with an ARM64 architecture. Reproducibility on other operating systems requires further testing.
+The workflow was successfully executed on macOS (Apple Silicon, ARM64) and reproduced in a clean Linux environment through GitHub Actions. Other operating systems have not been tested.
 
 # References
 
