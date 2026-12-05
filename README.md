@@ -322,3 +322,37 @@ https://github.com/esraalameri/breast-cancer-capstone/issues
 
 When reporting an error, include your operating system,
 Pixi version, the command executed and the error message.
+
+## Docker Reproduction
+
+The Dockerfile installs the exact dependencies specified
+in `pixi.lock`.
+
+Build the container:
+
+```bash
+docker build --platform linux/amd64 -t breast-cancer-capstone:local .
+```
+
+Run the complete workflow:
+
+```bash
+docker run --platform linux/amd64 --name capstone-test breast-cancer-capstone:local
+```
+
+Extract the generated outputs:
+
+```bash
+docker cp capstone-test:/app/report.html report.html
+docker cp capstone-test:/app/results results
+```
+
+Full containerised reproduction was successfully validated
+on native AMD64 Linux through GitHub Actions.
+
+Local Docker testing on Apple Silicon reproduced the
+scientific analysis but encountered a Jupyter kernel
+startup timeout during Quarto rendering. AMD64 emulation
+is a suspected cause but has not been confirmed.
+
+Native Pixi reproduction remains supported on Apple Silicon.
