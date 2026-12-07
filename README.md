@@ -1,5 +1,10 @@
 # Exploring Gene Expression Differences Across Molecular Subtypes of Breast Cancer
 
+
+[![Reproduce](https://github.com/esraalameri/breast-cancer-capstone/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/esraalameri/breast-cancer-capstone/actions/workflows/reproduce.yml)
+[![Docker Reproduce](https://github.com/esraalameri/breast-cancer-capstone/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/esraalameri/breast-cancer-capstone/actions/workflows/docker.yml)
+
+
 ## Project Overview
 
 This project investigates differences in gene expression across molecular subtypes of breast cancer using publicly available transcriptomic data from The Cancer Genome Atlas (TCGA).
