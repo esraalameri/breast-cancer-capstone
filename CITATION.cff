@@ -6,6 +6,7 @@ authors:
     given-names: "Esraa"
     affiliation: "Mohamed bin Zayed University of Artificial Intelligence"
 version: "1.0.3"
+doi: "10.5281/zenodo.24972498"
 repository-code: "https://github.com/esraalameri/breast-cancer-capstone"
 license: MIT
 type: software
