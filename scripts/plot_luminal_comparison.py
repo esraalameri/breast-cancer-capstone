@@ -1,8 +1,16 @@
 
+import yaml
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 from pathlib import Path
+
+# Load analysis settings
+with open("config/config.yaml") as f:
+    config = yaml.safe_load(f)
+
+genes = config["luminal_comparison"]["genes"]
+subtypes = config["luminal_comparison"]["subtypes"]
 
 # Load processed breast cancer data
 df = pd.read_csv(
@@ -11,21 +19,21 @@ df = pd.read_csv(
 
 # Keep only Luminal A and Luminal B
 luminal = df[
-    df["PAM50Call_RNAseq"].isin(["LumA", "LumB"])
+    df["PAM50Call_RNAseq"].isin(subtypes)
 ].copy()
 
 # Genes to compare
-genes = ["ESR1", "MKI67", "CCNB1"]
+
 
 # Create three side-by-side boxplots
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+fig, axes = plt.subplots(1, len(genes), figsize=(5 * len(genes), 5), squeeze=False)
 
-for ax, gene in zip(axes, genes):
+for ax, gene in zip(axes.ravel(), genes):
     sns.boxplot(
         data=luminal,
         x="PAM50Call_RNAseq",
         y=gene,
-        order=["LumA", "LumB"],
+        order=subtypes,
         ax=ax
     )
 

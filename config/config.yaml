@@ -21,3 +21,11 @@ statistics:
   alpha: 0.05
   correction: holm
   alternative: two-sided
+luminal_comparison:
+  genes:
+    - ESR1
+    - MKI67
+    - CCNB1
+  subtypes:
+    - LumA
+    - LumB

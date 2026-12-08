@@ -115,7 +115,8 @@ rule compare_luminal_ccnb1:
 rule plot_luminal_comparison:
     input:
         data="data/processed/breast_cancer_expression.csv",
-        code="scripts/plot_luminal_comparison.py"
+        code="scripts/plot_luminal_comparison.py",
+        config="config/config.yaml"
     output:
         "results/figures/luminal_gene_comparison.png"
     shell:
